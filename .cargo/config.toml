@@ -1,0 +1,6 @@
+# cudarc (used by CubeCL's CUDA runtime) panics at build time when it sees a CUDA
+# toolkit newer than it knows. All CUDA symbols are loaded dynamically at runtime,
+# so pin the binding version to the newest one cudarc supports. This is what it
+# also uses when no toolkit is installed. Override by exporting the variable.
+[env]
+CUDARC_CUDA_VERSION = { value = "13040", force = false }

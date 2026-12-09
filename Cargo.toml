@@ -1,0 +1,95 @@
+[package]
+name = "image-gs-rs"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+description = "Image-GS (content-adaptive image representation via 2D Gaussians) in one Rust binary on CubeCL"
+license = "MIT OR Apache-2.0"
+
+[[bin]]
+name = "igs"
+path = "src/main.rs"
+
+[lib]
+name = "igs"
+path = "src/lib.rs"
+
+[features]
+default = ["viewer"]
+# The interactive `igs view` window (eframe/egui on wgpu). Without it the binary is
+# headless; `igs render --vis` still writes every visualization mode to PNG.
+viewer = ["dep:eframe"]
+
+# GPU runtimes. All of them load their driver libraries at run time, so the binary
+# builds and starts on machines without CUDA, ROCm or Vulkan, and falls back.
+[dependencies]
+cubecl = { version = "=0.11.4", features = ["wgpu"] }
+
+# NVIDIA (CUDA), AMD (HIP/ROCm) and Vulkan/DX12 (any vendor: AMD, Intel, NVIDIA).
+[target.'cfg(not(target_vendor = "apple"))'.dependencies]
+cubecl = { version = "=0.11.4", features = ["cuda", "hip", "vulkan"] }
+
+# Apple: CubeCL's native Metal runtime, with wgpu's Metal (MSL) path as fallback.
+[target.'cfg(target_vendor = "apple")'.dependencies]
+cubecl = { version = "=0.11.4", features = ["metal-native", "metal"] }
+
+[dependencies.eframe]
+version = "0.38"
+optional = true
+
+[dependencies.anyhow]
+version = "1"
+
+[dependencies.clap]
+version = "4"
+features = ["derive"]
+
+[dependencies.image]
+version = "0.25"
+default-features = false
+features = ["png", "jpeg", "tiff", "bmp", "tga", "webp", "rayon"]
+
+[dependencies.rand]
+version = "0.9"
+
+[dependencies.rand_chacha]
+version = "0.9"
+
+[dependencies.rayon]
+version = "1"
+
+[dependencies.zstd]
+version = "0.13"
+
+[dependencies.serde]
+version = "1"
+features = ["derive"]
+
+[dependencies.toml]
+version = "0.9"
+
+[dependencies.bytemuck]
+version = "1"
+
+[dev-dependencies]
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = true
+panic = "unwind"
+
+# Image work in debug builds is painfully slow otherwise.
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev]
+opt-level = 1
+
+# Optimized but quick to link, for profiling and iteration.
+[profile.fastrel]
+inherits = "release"
+lto = false
+codegen-units = 16
+incremental = true
+strip = false

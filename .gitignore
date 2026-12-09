@@ -1,0 +1,5 @@
+/target
+/testdata
+*.igs
+/vis
+/out
