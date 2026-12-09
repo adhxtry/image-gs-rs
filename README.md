@@ -149,6 +149,9 @@ in no pixel's top-K (and how many of those sit outside the image), the spread of
 each Gaussian's total weight, and how many tile-list entries no pixel in the tile
 picks (typically over half: the 3σ bounding box over-covers rotated, elongated
 Gaussians; they cost forward-pass time but no bits).
+Dropping them with an exact ellipse-vs-tile test was tried and removed: the top-K
+average gives a pixel reached only by faint far tails their full color, fits rely on
+that, and quality fell 0.2 to 4 dB, worse than simply training fewer steps.
 
 ## Profiling
 
